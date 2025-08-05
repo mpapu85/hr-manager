@@ -1,0 +1,156 @@
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+CREATE TABLE TBL_WEB_GODISNJI_ROLES (
+    ID          INTEGER NOT NULL,
+    NAZIV       VARCHAR(255) NOT NULL,
+    OPIS        VARCHAR(255) NOT NULL,
+    CREATED_AT  TIMESTAMP,
+    UPDATED_AT  TIMESTAMP
+);
+
+ALTER TABLE TBL_WEB_GODISNJI_ROLES ADD PRIMARY KEY (ID);
+
+
+
+CREATE SEQUENCE GEN_TBL_WEB_GODISNJI_ROLES_ID;
+
+
+
+SET TERM ^ ;
+
+create or alter procedure SP_GEN_TBL_WEB_GODISNJI_ROLES_I
+returns (
+    ID integer)
+as
+begin
+  id = gen_id(gen_tbl_web_godisnji_roles_id, 1);
+  suspend;
+end^
+
+SET TERM ; ^
+
+
+INSERT INTO TBL_WEB_GODISNJI_ROLES (ID, NAZIV, OPIS, CREATED_AT, UPDATED_AT)
+                            VALUES (1, 'Super Admin', 'Sva prava', '2023-03-07 12:01:33', NULL);
+INSERT INTO TBL_WEB_GODISNJI_ROLES (ID, NAZIV, OPIS, CREATED_AT, UPDATED_AT)
+                            VALUES (2, 'Admin', 'Sva prava', '2023-03-07 12:01:37', NULL);
+INSERT INTO TBL_WEB_GODISNJI_ROLES (ID, NAZIV, OPIS, CREATED_AT, UPDATED_AT)
+                            VALUES (3, 'Menadzer', 'Preged zahteva za odeljenje, odgovor na zahtev', '2023-03-16 11:32:45', NULL);
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+
+CREATE TABLE TBL_GODISNJI_ZAHTEV_WEB (
+    ID               INTEGER NOT NULL,
+    SIFRA_RADNIKA    INTEGER NOT NULL,
+    BROJ_OBRACUNA    SMALLINT NOT NULL,
+    GODINA_OBRACUNA  SMALLINT NOT NULL,
+    IDODELJENJA      SMALLINT NOT NULL,
+    OD_DATUMA        DATE NOT NULL,
+    DO_DATUMA        DATE NOT NULL,
+    BROJ_DANA        SMALLINT NOT NULL,
+    RAZLOG           VARCHAR(300),
+    STATUS           SMALLINT default 0,
+    CREATED_AT       TIMESTAMP,
+    UPDATED_AT       TIMESTAMP
+);
+
+COMMENT ON COLUMN TBL_GODISNJI_ZAHTEV_WEB.STATUS IS 
+'0 - na cekanju
+1 - odobren
+2 - odbijen';
+
+ALTER TABLE TBL_GODISNJI_ZAHTEV_WEB ADD PRIMARY KEY (ID);
+	
+
+CREATE SEQUENCE GEN_TBL_GODISNJI_ZAHTEV_WEB_ID;
+
+
+
+
+SET TERM ^ ;
+
+create or alter procedure SP_GEN_TBL_GODISNJI_ZAHTEV_WEB_
+returns (
+    ID integer)
+as
+begin
+  id = gen_id(gen_tbl_godisnji_zahtev_web_id, 1);
+  suspend;
+end^
+
+SET TERM ; ^
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+ALTER TABLE TBLRADNICI
+ADD WEB_ROLE_ID SMALLINT;
+
+
+
+ALTER TABLE TBLRADNICI 
+ADD CONSTRAINT FK_TBLRAD_WEBROLE 
+FOREIGN KEY (WEB_ROLE_ID) 
+REFERENCES TBL_WEB_GODISNJI_ROLES (ID);
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+ALTER TABLE TBLRADNICI
+ADD HR_PASSWORD VARCHAR(64);
+
+COMMENT ON COLUMN TBLRADNICI.HR_PASSWORD IS
+'koristi se za password za web aplikaciju godisnjih odmora hr manager. Upisuje se hashovan pass SHA256';
+
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
+CREATE TABLE HR_ODGOVORNA_LICA (
+    ID INTEGER NOT NULL,
+    SIFRA_RADNIKA INTEGER NOT NULL,
+    SIFRA_ODGOVORNOG_LICA INTEGER NOT NULL);
+
+ALTER TABLE HR_ODGOVORNA_LICA
+ADD CONSTRAINT PK_HR_ODGOVORNA_LICA
+PRIMARY KEY (ID);
+
+ALTER TABLE HR_ODGOVORNA_LICA
+ADD CONSTRAINT FK_HR_ODGOVORNA_LICA_1
+FOREIGN KEY (SIFRA_RADNIKA)
+REFERENCES TBLRADNICI(SIFRA_RADNIKA)
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+ALTER TABLE HR_ODGOVORNA_LICA
+ADD CONSTRAINT FK_HR_ODGOVORNA_LICA_2
+FOREIGN KEY (SIFRA_ODGOVORNOG_LICA)
+REFERENCES TBLRADNICI(SIFRA_RADNIKA)
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+
+
+CREATE SEQUENCE GEN_HR_ODGOVORNA_LICA_ID;
+
+SET TERM ^ ;
+
+create procedure sp_gen_hr_odgovorna_lica_id
+returns (id integer)
+as
+begin
+  id = gen_id(gen_hr_odgovorna_lica_id, 1);
+  suspend;
+end^
+
+SET TERM ; ^
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------
+
